@@ -4,6 +4,7 @@ import { ApiError, recognize, searchPrice, shrink } from "../lib/api";
 import { changeQty, db, snapshot, wineKey, type Color, type Wine } from "../lib/db";
 import { useUi } from "../App";
 import { Window } from "./Fiche";
+import { AccessCode } from "./AccessCode";
 
 type Draft = Omit<WineId, "found" | "confidence" | "alternatives">;
 const YEAR = new Date().getFullYear();
@@ -23,12 +24,15 @@ export function Scan() {
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [qty, setQty] = useState(1);
   const [err, setErr] = useState("");
+  const [needCode, setNeedCode] = useState(false);
+  const lastFile = useRef<File | undefined>(undefined);
 
-  const reset = () => { setPhase("idle"); setPreview(""); setThumb(undefined); setResult(null); setDraft(EMPTY); setQty(1); setErr(""); if (file.current) file.current.value = ""; };
+  const reset = () => { setNeedCode(false); setPhase("idle"); setPreview(""); setThumb(undefined); setResult(null); setDraft(EMPTY); setQty(1); setErr(""); if (file.current) file.current.value = ""; };
 
   const onFile = async (f?: File) => {
     if (!f) return;
-    setErr("");
+    lastFile.current = f;
+    setErr(""); setNeedCode(false);
     let img;
     try { img = await shrink(f); } catch { setErr("Impossible de lire cette image."); return; }
     setPreview(img.dataUrl); setThumb(img.thumb); setPhase("busy");
@@ -39,6 +43,7 @@ export function Scan() {
       setResult(r); setDraft(d); setPhase("form");
     } catch (e) {
       setErr(e instanceof ApiError ? e.message : "La reconnaissance a échoué.");
+      if (e instanceof ApiError && e.code === "bad_code") { setNeedCode(true); setPhase("idle"); return; }
       setPhase("form");
     }
   };
@@ -89,6 +94,7 @@ export function Scan() {
               <span className="price">Bien de face, avec le millésime visible</span>
             </label>
             {err && <div className="err">{err}</div>}
+            {needCode && <div className="sec flat" style={{ marginTop: 0 }}><AccessCode onSaved={() => onFile(lastFile.current)} /></div>}
             <button className="btn sec2" onClick={() => setPhase("form")}>Saisir un vin à la main</button>
           </div>
         )}

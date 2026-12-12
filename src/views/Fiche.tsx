@@ -48,7 +48,7 @@ export function Fiche({ id, onClose }: { id: string; onClose: () => void }) {
       await db.wines.update(w.id, { price, updatedAt: Date.now() });
       await snapshot();
     } catch (e) {
-      setErr(e instanceof ApiError ? e.message : "La recherche a échoué.");
+      setErr(e instanceof ApiError ? (e.code === "bad_code" ? `${e.message} Saisis-le dans les réglages (bouton ⋯ en haut de la cave).` : e.message) : "La recherche a échoué.");
     } finally { setBusy(false); }
   };
 

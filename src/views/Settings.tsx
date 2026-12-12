@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { db, exportData, importData, snapshot } from "../lib/db";
 import { ApiError, searchPrice } from "../lib/api";
+import { AccessCode } from "./AccessCode";
 
 export function Settings({ onClose }: { onClose: () => void }) {
   const [msg, setMsg] = useState("");
@@ -38,7 +39,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
         await db.wines.update(w.id, { price });
         ok++;
       } catch (e) {
-        if (e instanceof ApiError && (e.code === "no_key" || e.code === "offline")) { setMsg(e.message); setBusy(false); return; }
+        if (e instanceof ApiError && (e.code === "no_key" || e.code === "offline" || e.code === "bad_code" || e.code === "no_passcode")) { setMsg(e.message); setBusy(false); return; }
       }
     }
     await snapshot();
@@ -50,6 +51,11 @@ export function Settings({ onClose }: { onClose: () => void }) {
     <div className="sheet" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="pane" role="dialog" aria-label="Réglages">
         <div className="hero"><div><h2>Réglages</h2><p>Tes données restent sur ce téléphone.</p></div><div className="side"><button className="close" aria-label="Fermer" onClick={onClose}>×</button></div></div>
+        <div className="sec stack">
+          <h3>Accès à l'IA</h3>
+          <p style={{ margin: 0 }}>Le scan et la recherche de prix demandent un code, enregistré sur ce téléphone.</p>
+          <AccessCode />
+        </div>
         <div className="sec stack">
           <h3>Sauvegarde</h3>
           <p style={{ margin: 0 }}>Exporte régulièrement ta cave : si tu changes de téléphone ou vides le navigateur, c'est ce fichier qui la restaure.</p>

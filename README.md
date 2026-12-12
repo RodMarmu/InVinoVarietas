@@ -38,7 +38,7 @@ netlify dev          # sert l'interface et les fonctions /api
 
 1. Sur app.netlify.com : *Add new project > Import an existing project > GitHub*, puis choisir `InVinoVarietas`.
 2. Les réglages de build sont lus dans `netlify.toml` (commande `npm run build`, dossier `dist`, fonctions dans `netlify/functions`) : il suffit de valider.
-3. Dans *Project configuration > Environment variables*, ajouter `ANTHROPIC_API_KEY` (portée : Functions), puis relancer un déploiement.
+3. Dans *Project configuration > Environment variables*, ajouter `ANTHROPIC_API_KEY` et `APP_PASSCODE` (le code d'accès choisi), portée : Functions, puis relancer un déploiement.
 4. Ouvrir l'URL `*.netlify.app` sur le téléphone, puis « Ajouter à l'écran d'accueil ».
 
 Chaque push sur `main` redéploie automatiquement.
@@ -49,4 +49,4 @@ Coût indicatif : un scan et une recherche de prix consomment chacun quelques ce
 
 - Les données restent sur l'appareil : penser à exporter une sauvegarde de temps en temps.
 - Les estimations de prix sont indicatives et à recouper avant une vente.
-- Une fois en ligne, l'URL donne accès aux fonctions IA à quiconque la connaît : ajouter une protection (par exemple la protection par mot de passe de Netlify) avant de la partager.
+- Les fonctions IA exigent le code d'accès `APP_PASSCODE` (en-tête `x-app-code`), saisi une fois dans les réglages de l'appli. Sans cette variable, l'IA est désactivée. Préférer un code long.

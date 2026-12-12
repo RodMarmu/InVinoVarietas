@@ -6,10 +6,18 @@ export class ApiError extends Error {
   }
 }
 
+const CODE_KEY = "invino-code";
+export function getCode(): string {
+  try { return localStorage.getItem(CODE_KEY) ?? ""; } catch { return ""; }
+}
+export function setCode(code: string): void {
+  try { localStorage.setItem(CODE_KEY, code.trim()); } catch { /* stockage indisponible */ }
+}
+
 async function post<T>(path: string, body: unknown): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    res = await fetch(path, { method: "POST", headers: { "content-type": "application/json", "x-app-code": getCode() }, body: JSON.stringify(body) });
   } catch {
     throw new ApiError("Pas de connexion. Réessaie quand tu auras du réseau.", "offline");
   }

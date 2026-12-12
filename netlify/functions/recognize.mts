@@ -1,12 +1,14 @@
 import type { Config } from "@netlify/functions";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { WineIdSchema } from "../lib/schemas";
-import { MODEL, NO_KEY, errorResponse, getClient, json } from "../lib/claude";
+import { MODEL, NO_KEY, checkAccess, errorResponse, getClient, json } from "../lib/claude";
 
 const MEDIA = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
 type Media = (typeof MEDIA)[number];
 
 export default async (request: Request): Promise<Response> => {
+  const denied = await checkAccess(request);
+  if (denied) return denied;
   const client = getClient();
   if (!client) return NO_KEY();
 

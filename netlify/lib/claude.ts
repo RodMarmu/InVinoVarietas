@@ -25,3 +25,20 @@ export function errorResponse(err: unknown): Response {
 
 export const NO_KEY = () =>
   json({ error: "IA non configurée : ajoute ANTHROPIC_API_KEY dans les variables d'environnement.", code: "no_key" }, 503);
+
+/**
+ * Vérifie le code d'accès envoyé par l'appli (en-tête x-app-code)
+ * contre la variable d'environnement APP_PASSCODE. Sans variable, tout est refusé.
+ */
+export async function checkAccess(request: Request): Promise<Response | null> {
+  const expected = process.env.APP_PASSCODE;
+  if (!expected) return json({ error: "Code d'accès non configuré sur le serveur (variable APP_PASSCODE).", code: "no_passcode" }, 503);
+  const given = request.headers.get("x-app-code") ?? "";
+  const { timingSafeEqual, createHash } = await import("node:crypto");
+  const h = (s: string) => createHash("sha256").update(s).digest();
+  if (!timingSafeEqual(h(given), h(expected))) {
+    await new Promise((r) => setTimeout(r, 800)); // ralentit les essais au hasard
+    return json({ error: "Code d'accès manquant ou incorrect.", code: "bad_code" }, 401);
+  }
+  return null;
+}
