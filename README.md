@@ -14,9 +14,9 @@ Application web installable (PWA), pensée pour le téléphone, pour gérer sa c
 |---|---|
 | Interface | React 19 + Vite, `vite-plugin-pwa` (installable, fonctionne hors ligne pour consulter la cave) |
 | Données | Stockées sur le téléphone (IndexedDB via Dexie). Export et import d'une sauvegarde JSON dans les réglages. |
-| IA | Deux fonctions serveur dans `api/` (format Vercel) qui appellent l'API Claude. La clé API ne quitte jamais le serveur. |
-| Reconnaissance | `api/recognize.ts` : image + sortie structurée (schéma Zod dans `api/_lib/schemas.ts`) |
-| Prix | `api/price.ts` : outil de recherche web côté serveur + sortie structurée avec sources et résumé |
+| IA | Deux fonctions Netlify dans `netlify/functions/` qui appellent l'API Claude. La clé API ne quitte jamais le serveur. |
+| Reconnaissance | `netlify/functions/recognize.mts` (route `/api/recognize`) : image + sortie structurée (schéma Zod dans `netlify/lib/schemas.ts`) |
+| Prix | `netlify/functions/price.mts` (route `/api/price`) : outil de recherche web côté serveur + sortie structurée avec sources et résumé |
 
 Sans clé API, l'application fonctionne quand même : la saisie se fait à la main et les prix peuvent être entrés manuellement.
 
@@ -27,23 +27,26 @@ npm install
 npm run dev          # interface seule sur http://localhost:5173
 ```
 
-Pour tester aussi l'IA en local, installer la CLI Vercel puis :
+Pour tester aussi l'IA en local, avec la CLI Netlify (`npm i -g netlify-cli`) :
 
 ```bash
 cp .env.example .env # et renseigner ANTHROPIC_API_KEY
-vercel dev
+netlify dev          # sert l'interface et les fonctions /api
 ```
 
-## Déployer (Vercel, gratuit pour un usage perso)
+## Déployer sur Netlify (offre gratuite suffisante pour un usage perso)
 
-1. Importer ce dépôt sur vercel.com (le framework Vite est détecté automatiquement).
-2. Dans *Settings > Environment Variables*, ajouter `ANTHROPIC_API_KEY`.
-3. Ouvrir l'URL sur le téléphone, puis « Ajouter à l'écran d'accueil ».
+1. Sur app.netlify.com : *Add new project > Import an existing project > GitHub*, puis choisir `InVinoVarietas`.
+2. Les réglages de build sont lus dans `netlify.toml` (commande `npm run build`, dossier `dist`, fonctions dans `netlify/functions`) : il suffit de valider.
+3. Dans *Project configuration > Environment variables*, ajouter `ANTHROPIC_API_KEY` (portée : Functions), puis relancer un déploiement.
+4. Ouvrir l'URL `*.netlify.app` sur le téléphone, puis « Ajouter à l'écran d'accueil ».
 
-Coût indicatif : un scan et une recherche de prix consomment chacun quelques centimes d'API. La recherche de prix utilise jusqu'à 6 recherches web.
+Chaque push sur `main` redéploie automatiquement.
+
+Coût indicatif : un scan et une recherche de prix consomment chacun quelques centimes d'API. La recherche de prix utilise jusqu'à 4 recherches web et doit tenir dans la limite de 60 secondes des fonctions Netlify.
 
 ## À savoir
 
 - Les données restent sur l'appareil : penser à exporter une sauvegarde de temps en temps.
 - Les estimations de prix sont indicatives et à recouper avant une vente.
-- Une fois en ligne, l'URL donne accès aux fonctions IA à quiconque la connaît : ajouter une protection (mot de passe ou Vercel Authentication) avant de la partager.
+- Une fois en ligne, l'URL donne accès aux fonctions IA à quiconque la connaît : ajouter une protection (par exemple la protection par mot de passe de Netlify) avant de la partager.

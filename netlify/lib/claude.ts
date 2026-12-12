@@ -17,7 +17,7 @@ export function json(data: unknown, status = 200): Response {
 export function errorResponse(err: unknown): Response {
   if (err instanceof Anthropic.RateLimitError) return json({ error: "Trop de demandes, réessaie dans un instant." }, 429);
   if (err instanceof Anthropic.AuthenticationError) return json({ error: "Clé API invalide." }, 500);
-  if (err instanceof Anthropic.APIError) return json({ error: `Erreur du service IA (${err.status}).` }, 502);
+  if (err instanceof Anthropic.APIError) return json({ error: `Erreur du service IA (${err.status ?? "?"}).` }, 502);
   if (err instanceof Anthropic.APIConnectionError) return json({ error: "Service IA injoignable." }, 502);
   console.error(err);
   return json({ error: "Erreur inattendue." }, 500);

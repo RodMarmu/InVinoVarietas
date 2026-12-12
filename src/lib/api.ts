@@ -1,4 +1,4 @@
-import type { PriceResult, WineId } from "../../api/_lib/schemas";
+import type { PriceResult, WineId } from "../../netlify/lib/schemas";
 
 export class ApiError extends Error {
   constructor(message: string, public code?: string) {

@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from "dexie";
-import type { PriceResult } from "../../api/_lib/schemas";
+import type { PriceResult } from "../../netlify/lib/schemas";
 
 export type Color = "rouge" | "blanc" | "rosé" | "bulles" | "liquoreux";
 

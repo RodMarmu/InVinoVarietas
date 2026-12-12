@@ -1,10 +1,9 @@
+import type { Config } from "@netlify/functions";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { PriceSchema } from "./_lib/schemas";
-import { MODEL, NO_KEY, errorResponse, getClient, json } from "./_lib/claude";
+import { PriceSchema } from "../lib/schemas";
+import { MODEL, NO_KEY, errorResponse, getClient, json } from "../lib/claude";
 
-export const maxDuration = 120;
-
-export async function POST(request: Request): Promise<Response> {
+export default async (request: Request): Promise<Response> => {
   const client = getClient();
   if (!client) return NO_KEY();
 
@@ -23,8 +22,8 @@ export async function POST(request: Request): Promise<Response> {
       max_tokens: 16000,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
-      output_config: { effort: "medium", format: zodOutputFormat(PriceSchema) },
-      tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 6, user_location: { type: "approximate", country: "FR" } }],
+      output_config: { effort: "low", format: zodOutputFormat(PriceSchema) },
+      tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 4, user_location: { type: "approximate", country: "FR" } }],
       system:
         "Tu estimes le prix de marché actuel d'une bouteille de vin (75 cl) en euros pour un particulier en France. " +
         "Cherche sur plusieurs sources : Wine-Searcher, Vivino, iDealwine (cote et enchères), et des cavistes en ligne. " +
@@ -39,4 +38,9 @@ export async function POST(request: Request): Promise<Response> {
   } catch (err) {
     return errorResponse(err);
   }
-}
+};
+
+export const config: Config = {
+  path: "/api/price",
+  method: "POST",
+};

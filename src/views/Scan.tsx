@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import type { WineId } from "../../api/_lib/schemas";
+import type { WineId } from "../../netlify/lib/schemas";
 import { ApiError, recognize, searchPrice, shrink } from "../lib/api";
 import { changeQty, db, snapshot, wineKey, type Color, type Wine } from "../lib/db";
 import { useUi } from "../App";

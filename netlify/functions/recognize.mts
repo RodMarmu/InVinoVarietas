@@ -1,11 +1,12 @@
+import type { Config } from "@netlify/functions";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { WineIdSchema } from "./_lib/schemas";
-import { MODEL, NO_KEY, errorResponse, getClient, json } from "./_lib/claude";
+import { WineIdSchema } from "../lib/schemas";
+import { MODEL, NO_KEY, errorResponse, getClient, json } from "../lib/claude";
 
 const MEDIA = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
 type Media = (typeof MEDIA)[number];
 
-export async function POST(request: Request): Promise<Response> {
+export default async (request: Request): Promise<Response> => {
   const client = getClient();
   if (!client) return NO_KEY();
 
@@ -47,4 +48,9 @@ export async function POST(request: Request): Promise<Response> {
   } catch (err) {
     return errorResponse(err);
   }
-}
+};
+
+export const config: Config = {
+  path: "/api/recognize",
+  method: "POST",
+};
